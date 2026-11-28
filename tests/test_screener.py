@@ -68,13 +68,15 @@ def test_screener_analyst_ratings_dataframe(client, _activate_responses):
 # ── insider trading ────────────────────────────────────────────────────
 def test_screener_insider_trading(client, _activate_responses):
     payload = wrap_v2([
-        {"symbol": "AAPL", "name": "Apple", "transactionType": "Sale", "shares": 5000},
+        {"symbol": "AAPL", "name": "Apple", "transactionType": "Sale", "shares": 5000,
+         "valueFlag": "price_implausible"},
     ])
     stub_json(_activate_responses, "GET", "screener/insider-trading", payload, params={"limit": "5"})
     data = client.screener.insider_trading(limit=5)
     assert isinstance(data, list)
     assert len(data) == 1
     assert data[0]["transactionType"] == "Sale"
+    assert data[0]["valueFlag"] == "price_implausible"
 
 
 def test_screener_insider_trading_dataframe(client, _activate_responses):

@@ -24,7 +24,13 @@ class AsyncInsiderTransactionsAPI:
         limit: int | None = None,
         as_dataframe: bool = False,
     ) -> Dict[str, Any] | pd.DataFrame:
-        """Insider transactions for a symbol (async)."""
+        """Insider transactions for a symbol (async).
+
+        Rows carry ``valueFlag``: ``None`` normally, ``"price_implausible"``
+        when the filer typed the total proceeds into the price field, in
+        which case ``pricePerShare`` and ``totalValue`` must not be summed.
+        ``totalValue`` is shares x price on every other row.
+        """
         params: Dict[str, str] = {}
         if date_from:
             params["startDate"] = to_datestr(date_from)

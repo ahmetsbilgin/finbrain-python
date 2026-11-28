@@ -82,6 +82,46 @@ def test_insider_tx_dataframe_ok(client, _activate_responses):
     assert df.loc["2024-01-15", "shares"] == 5000
 
 
+# ─────────── valueFlag passthrough ──────────────────────────────────────
+def test_insider_tx_value_flag_passthrough(client, _activate_responses):
+    path = f"insider-trading/{TICKER}"
+    payload = wrap_v2({
+        "symbol": "AMD",
+        "name": "Advanced Micro Devices Inc",
+        "transactions": [
+            {
+                "date": "2017-08-04",
+                "insider": "Filer A",
+                "transactionType": "Sale",
+                "shares": 40000000,
+                "pricePerShare": 525600000,
+                "totalValue": 21024000000000000,
+                "valueFlag": "price_implausible",
+            },
+            {
+                "date": "2017-08-03",
+                "insider": "Filer B",
+                "transactionType": "Purchase",
+                "shares": 100,
+                "pricePerShare": 13.0,
+                "totalValue": 1300,
+                "valueFlag": None,
+            },
+        ],
+    })
+    stub_json(_activate_responses, "GET", path, payload)
+
+    raw = client.insider_transactions.ticker(symbol=TICKER)
+    assert raw["transactions"][0]["valueFlag"] == "price_implausible"
+    assert raw["transactions"][1]["valueFlag"] is None
+
+    stub_json(_activate_responses, "GET", path, payload)
+    df = client.insider_transactions.ticker(symbol=TICKER, as_dataframe=True)
+    assert "valueFlag" in df.columns
+    clean = df[df["valueFlag"].isna()]
+    assert list(clean["insider"]) == ["Filer B"]
+
+
 # ─────────── error mapping ──────────────────────────────────────────────
 def test_insider_tx_bad_request(client, _activate_responses):
     path = f"insider-trading/{TICKER}"

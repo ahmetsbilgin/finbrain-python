@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Documentation for insider `valueFlag`**: insider rows from `fb.insider_transactions.ticker()` and `fb.screener.insider_trading()` (sync and async) carry the v2 API's `valueFlag`: `null` on normal rows, `price_implausible` when the filer typed the total proceeds into the price field (about 300 rows in the whole archive), so that row's `pricePerShare` and `totalValue` must not be summed. The field already passed through both the raw-dict and DataFrame branches with no SDK code change; docstrings, a README section (with a filtering example and the open-market `Purchase`/`Sale` note) and unit tests now cover it. `totalValue` is shares × price on every other row since the API's November 2026 value repair
+- **Senate pause noted** in the README: Senate rows stop at 2026-10-22 while collection is paused; House continues
+
+### Changed
+
+- **DataFrame shape**: insider frames gain a `valueFlag` column (it arrives from the API, not from this release). Code that asserts an exact column set needs updating
+
 ## [0.3.1] - 2026-09-07
 
 ### Added

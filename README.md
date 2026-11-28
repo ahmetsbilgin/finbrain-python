@@ -183,6 +183,32 @@ All four fields — `owner`, `amountRaw`, `amountFlag` and `disclosureDate` —
 are also present on `fb.screener.congress_house()` and
 `fb.screener.congress_senate()` rows.
 
+Senate collection has been paused since 2026-10-22 (the Senate disclosure
+site refuses automated access), so Senate rows stop at that date while it
+is paused; House collection continues.
+
+### Insider transaction values (`valueFlag`)
+
+Insider rows from `fb.insider_transactions.ticker()` and
+`fb.screener.insider_trading()` carry `valueFlag`:
+
+| Field        | Meaning                                                                                                                                        |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `totalValue` | Shares × price on every row (derivative rows: notional at the exercise price)                                                                  |
+| `valueFlag`  | `null` on normal rows; `price_implausible` when the filer typed the total proceeds into the price field, so `pricePerShare` and `totalValue` are not usable |
+
+Leave flagged rows out of any dollar sum or average:
+
+```python
+df = fb.insider_transactions.ticker("AMD", as_dataframe=True)
+clean = df[df["valueFlag"].isna()]
+open_market = clean[clean["transactionType"].isin(["Purchase", "Sale"])]
+```
+
+Only `Purchase` and `Sale` are open-market trades at the insider's own
+initiative; the other transaction types are awards, option exercises, tax
+withholding, gifts and other transfers.
+
 ### Company identifier (`cik`)
 
 Rows from the four SEC/government datasets — `fb.insider_transactions`,

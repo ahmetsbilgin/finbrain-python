@@ -49,6 +49,11 @@ class InsiderTransactionsAPI:
         Returns
         -------
         dict | pandas.DataFrame
+
+        Rows carry ``valueFlag``: ``None`` normally, ``"price_implausible"``
+        when the filer typed the total proceeds into the price field, in
+        which case ``pricePerShare`` and ``totalValue`` must not be summed.
+        ``totalValue`` is shares x price on every other row.
         """
         params: Dict[str, str] = {}
         if date_from:

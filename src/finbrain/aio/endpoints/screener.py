@@ -95,7 +95,12 @@ class AsyncScreenerAPI:
         limit: int | None = None,
         as_dataframe: bool = False,
     ) -> List[Dict[str, Any]] | pd.DataFrame:
-        """Screen insider trades across all tickers."""
+        """Screen insider trades across all tickers.
+
+        Rows carry ``valueFlag`` (``"price_implausible"`` when the filer typed
+        the total proceeds into the price field); leave those rows out of any
+        dollar sum or average.
+        """
         params = self._build_params(limit=limit)
         return await self._get("screener/insider-trading", params, as_dataframe)
 
